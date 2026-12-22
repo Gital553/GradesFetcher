@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf8><body style="margin:0"><canvas id=c width=1600 height=900></canvas><script src=build/meshes.js></script>
+<script type=importmap>{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type=module>
+import * as K from './kit.js';window.KIT=K;const{T}=K;const{build}=await import('./scenes.js');const{RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
+const r=new T.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
+const env=new T.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;const W=build(env);
+window.go=(k,t)=>{const s=W[k];s.draw(t);s.cam.updateProjectionMatrix();const a=performance.now();r.render(s.scene,s.cam);r.getContext().finish();return Math.round(performance.now()-a)};window.ready=1</script>
