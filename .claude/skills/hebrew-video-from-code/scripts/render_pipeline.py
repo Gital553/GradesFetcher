@@ -20,16 +20,18 @@ choices that matter:
 import argparse
 import multiprocessing as mp
 import os
+import shutil
 import subprocess
 import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import imageio_ffmpeg  # provides a static ffmpeg binary; no apt needed
-
 W, H, FPS = 1920, 1080, 30
-FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
+FFMPEG = shutil.which("ffmpeg")
+if not FFMPEG:
+    import imageio_ffmpeg  # pip install imageio-ffmpeg: a static binary, no apt needed
+    FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # (scene_function, duration_seconds, fade_in_seconds, fade_out_seconds)

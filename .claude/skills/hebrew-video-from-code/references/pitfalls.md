@@ -1,7 +1,6 @@
 # Bug catalogue — symptom → cause → fix
 
-Everything here was hit in production on a real 3-minute Hebrew film. Ordered by
-how much time each one costs before you notice it.
+Everything here was hit while making real films, one with Pillow and one in 3D.
 
 ## Contents
 
@@ -25,20 +24,27 @@ frames by eye, you keep concluding it is fine.
 layout. Passing the string through `python-bidi.get_display()` first reverses it
 a second time, producing logical order on screen.
 
-**Fix.** Pick exactly one owner of ordering:
+**Fix.** Let one thing own the ordering. In a browser, or in Pillow with Raqm, pass
+the logical string and a right-to-left direction. Do not use `python-bidi` at all:
 
 ```python
-# option A — Pillow owns it (no font fallback available)
 draw.text(xy, logical_string, font=f, direction="rtl")
-
-# option B — you own it (needed for font fallback)
-font = ImageFont.truetype(path, size, layout_engine=ImageFont.Layout.BASIC)
-draw.text(xy, get_display(logical_string), font=font)
 ```
 
 **Detection.** `scripts/rtl_check.py`. Do not trust visual inspection — a fluent
 reader re-orders mirrored text unconsciously. This is the single highest-value
 check in the whole pipeline; a mirrored film is a total loss.
+
+### Nikud is misplaced, or a letter changes
+
+**Symptom.** Dots drift sideways, marks under ק disappear, שׁ reads as שׂ.
+
+**Cause.** Marks are placed by tables inside the font that only a shaping engine reads.
+Pillow's `Layout.BASIC` ignores them. An earlier version of this skill used BASIC and
+claimed Hebrew needs no shaping. That holds only without nikud.
+
+**Fix.** Render in the browser, or with Raqm through `scripts/hebrew_text.py`.
+`scripts/rtl_check.py` tests where the shin dot lands.
 
 ### Punctuation and digits render as empty boxes
 
@@ -48,8 +54,8 @@ check in the whole pipeline; a mirrored film is a total loss.
 geresh and gershayim, and the space — nothing else. Culmus faces are similar.
 
 **Fix.** Per-run font fallback: read each font's cmap once with `fontTools`,
-split the visual-order line into runs by coverage, draw each run with a font that
-has the glyph, and advance x by `font.getlength(run)`. `scripts/hebrew_text.py`
+split the logical line into segments by coverage, and lay the segments out from right
+to left, each in a font that has the glyph. In a browser, load the `latin` subset too. `scripts/hebrew_text.py`
 implements this, including per-line widths so centring and shadows still work.
 
 ### Multi-line strings come out in the wrong line order
@@ -57,7 +63,7 @@ implements this, including per-line widths so centring and shadows still work.
 **Cause.** BiDi is a per-paragraph algorithm. Feeding it a string with embedded
 newlines can reorder the lines themselves.
 
-**Fix.** Split on `\n` first, reorder each line independently, then stack them
+**Fix.** Split on `\n` first, draw each line on its own, then stack them
 using the font's ascent/descent for line height.
 
 ### Right-to-left applies to layout, not only to glyphs
@@ -105,6 +111,22 @@ primitives (`alpha_composite`, `polygon`, `line(joint="curve")`) over anything
 you write yourself. Gaussian blur on a full 1080p frame costs ~50 ms — use it
 sparingly, not every frame.
 
+### 3D scenes
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Fur covers the eyes | Shells grow everywhere | Pass `holes` around eyes and nose |
+| Animal looks like stacked balls | Separate spheres | One sculpted body with soft joins |
+| Neck or legs look bald next to the body | `Limb` built without fur | Pass the `fur` option |
+| Sand or snow is burnt white | Tone mapping over a pale material | Darken the material, then the lights |
+| Animal looks up when it should look down | Sign of the head rotation | Positive looks up, negative looks down |
+| Object bleached by its own glow | Additive sprite in front of it | Put the glow behind it and make the object opaque |
+| Icon vanishes | Two SVG gradients share an id, one of them hidden | Unique ids |
+| Dark strip at the edge of some frames | Right-to-left page scrolled sideways | Left-to-right page, right-to-left text only |
+| Words of a sentence run together | Inline spans joined with no space | Join with a space |
+| Picture jumps at chunk borders | State kept between frames | `draw(t)` must depend on `t` only |
+| Caption covers feet or face | Card over the action | `LIFT`, or move the card sideways |
+
 ---
 
 ## Encoding and file size
@@ -149,6 +171,17 @@ refuse to assemble if any shot's part file is missing.
 
 ---
 
+## Sound
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| "I can't hear the narration" | Music shares the speech band, though total level looks fine | Read the per-phrase clarity report, aim for +10 dB or more |
+| Clarity gets worse as ducking gets stronger | Full-level band subtracted from a lowered signal | Carve first, then lower |
+| Transcript matches the script perfectly, tags included | The service returned the prompt and did not listen | Attach the audio as a new file and transcribe that |
+| Words light up at the wrong moment after a line moves | Times typed by hand | Use `at()` with times from the recording |
+
+---
+
 ## Delivery
 
 - Verify the **finished MP4**, not the renderer: `ffprobe` for exact duration,
@@ -166,10 +199,9 @@ refuse to assemble if any shot's part file is missing.
 
 Before committing to thousands of frames:
 
-1. `scripts/rtl_check.py` passes.
-2. Every string with punctuation or digits has been rendered once and inspected.
-3. One frame from every shot has been rendered and viewed.
-4. The timeline's durations sum to the target runtime (assert it).
-5. Grain amplitude is low; a 10-second test encode extrapolates to an acceptable
-   file size.
-6. The soundtrack has no dead air and its section levels are within ~2×.
+1. A still from every shot has been viewed, and every caption at full size.
+2. `scripts/check_nikud.py` passes (or, for Pillow, `scripts/rtl_check.py`).
+3. The narration was transcribed from the audio and matches the script.
+4. `timeline.json` ends where the last shot ends, and each line fits inside its shot.
+5. The clarity report shows no phrase under +10 dB.
+6. A short test encode extrapolates to an acceptable file size.

@@ -1,0 +1,13 @@
+*{box-sizing:border-box;margin:0}html,body{width:1920px;height:1080px;overflow:hidden;background:#0d1238}
+body{font-family:'Varela Round';color:#23306b}#ov{overflow:hidden}#c,#ov{position:absolute;inset:0;width:1920px;height:1080px}
+#ov>*{position:absolute;will-change:transform}
+.tx{direction:rtl;-webkit-text-stroke:.028em currentColor;paint-order:stroke fill;line-height:1.42;white-space:nowrap}
+.card{left:50%;bottom:46px;background:#fff8ea;border-radius:64px;padding:2px 74px 22px;font-size:128px;box-shadow:0 14px 0 #e9cfa0,0 30px 60px #0b103a66;display:flex;gap:.30em;align-items:center}
+.card.s{font-size:104px;padding:0 60px 20px}
+.w{display:inline-block;transition:none}
+.title{left:0;right:0;top:118px;text-align:center;font-size:205px;color:#fff6dc;text-shadow:0 10px 0 #4a3a94,0 22px 50px #0009}
+.end .w{margin:0 .02em}.end{left:0;right:0;top:60px;text-align:center;font-size:150px;color:#fff6dc;text-shadow:0 8px 0 #4a3a94,0 18px 44px #000a}
+.lbl{background:#fff8ea;border-radius:46px;padding:0 44px 12px;font-size:96px;box-shadow:0 10px 0 #e9cfa0,0 22px 44px #0b103a55}
+.q{font-size:150px;color:#ffe9a8;text-shadow:0 0 34px #ffd76acc,0 0 90px #ffcf5a88}
+#iris{inset:0;width:1920px;height:1080px}#vig{inset:0;background:radial-gradient(ellipse 75% 78% at 50% 48%,#0000 62%,#0a0e3440 100%)}
+.need{background:#fff;border-radius:54px;padding:8px 46px 16px 40px;font-size:112px;display:flex;align-items:center;gap:30px;box-shadow:0 12px 0 #eacb93,0 26px 40px #7a4b1230}
